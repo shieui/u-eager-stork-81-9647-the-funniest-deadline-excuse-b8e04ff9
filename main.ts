@@ -1,4 +1,5 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 const LINE =
   "My parrot learned to say my password out loud and locked me out of my own laptop.";
@@ -24,6 +25,14 @@ if (Buffer.byteLength(LINE, "utf8") === 0) {
   fail("line is empty");
 }
 
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", LINE, "utf8");
-console.log(`wrote /output/entry.txt (${chars.length} characters)`);
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+
+mkdirSync(outputDir, { recursive: true });
+const outPath = join(outputDir, "entry.txt");
+writeFileSync(outPath, LINE, "utf8");
+
+// Read back what was written and confirm it is exactly the entry line.
+if (readFileSync(outPath, "utf8") !== LINE) {
+  fail("written entry does not match the entry line");
+}
+console.log(`wrote ${outPath} (${chars.length} characters)`);
